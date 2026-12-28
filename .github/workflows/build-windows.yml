@@ -1,0 +1,70 @@
+name: Build Windows VST3
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build VST3 and DSP Tests
+        run: cmake --build build --config Release --parallel
+
+      - name: Run DSP Null Test
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Download pluginval
+        shell: pwsh
+        run: |
+          $url = "https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip"
+          Invoke-WebRequest -Uri $url -OutFile pluginval.zip
+          Expand-Archive -Path pluginval.zip -DestinationPath pluginval_bin -Force
+
+      - name: Validate VST3 with pluginval
+        shell: pwsh
+        run: |
+          $vst3 = Get-ChildItem -Path "build\HIGHFLOW25_VOX_CARACTER_artefacts\Release\VST3" -Filter "*.vst3" -Directory | Select-Object -First 1
+          .\pluginval_bin\pluginval.exe --strictness-level 5 --validate-in-process --validate $vst3.FullName
+
+      - name: Package VST3 + Installer ZIP
+        shell: pwsh
+        run: |
+          $distDir = "dist\HIGHFLOW25-VOX-CARACTER-v0.1.0-Windows"
+          New-Item -ItemType Directory -Force -Path $distDir | Out-Null
+          $vst3 = Get-ChildItem -Path "build\HIGHFLOW25_VOX_CARACTER_artefacts\Release\VST3" -Filter "*.vst3" -Directory | Select-Object -First 1
+          Copy-Item -Path $vst3.FullName -Destination $distDir -Recurse -Force
+
+          $installScript = @'
+          @echo off
+          setlocal
+          set "SRC=%~dp0HIGHFLOW25 VOX CARACTER.vst3"
+          set "DEST=%CommonProgramFiles%\VST3\HIGHFLOW25 VOX CARACTER.vst3"
+          echo Instalando HIGHFLOW25 VOX CARACTER v0.1.0 en "%DEST%"...
+          xcopy "%SRC%" "%DEST%" /E /I /Y >nul
+          if %errorlevel% neq 0 (
+              echo Error al copiar. Ejecuta como Administrador.
+              pause
+              exit /b 1
+          )
+          echo Instalacion completada. Abre FL Studio y escanea plugins.
+          pause
+          '@
+          Set-Content -Path "$distDir\Instalar_VST3.bat" -Value $installScript -Encoding ASCII
+          Compress-Archive -Path "$distDir\*" -DestinationPath "HIGHFLOW25-VOX-CARACTER-v0.1.0-Windows-VST3.zip" -Force
+
+      - name: Upload Release Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HIGHFLOW25-VOX-CARACTER-v0.1.0-Windows-VST3
+          path: HIGHFLOW25-VOX-CARACTER-v0.1.0-Windows-VST3.zip
