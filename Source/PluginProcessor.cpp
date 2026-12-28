@@ -61,8 +61,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout HighflowVoxCaracterProcessor
     params.push_back(std::make_unique<juce::AudioParameterFloat>(
         "brillo_mix", "BRILLO MIX", juce::NormalisableRange<float>(0.0f, 100.0f, 0.5f), 22.0f));
 
-    // Seccion DOBLE
-    params.push_back(std::make_unique<juce::AudioParameterBool>("doble_on", "DOBLE ON", false));
+    // Seccion DUBLER
+    params.push_back(std::make_unique<juce::AudioParameterBool>("doble_on", "DUBLER ON", false));
     params.push_back(std::make_unique<juce::AudioParameterFloat>(
         "doble_grosor", "GROSOR", juce::NormalisableRange<float>(0.0f, 100.0f, 0.5f), 35.0f));
     params.push_back(std::make_unique<juce::AudioParameterFloat>(
@@ -71,7 +71,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout HighflowVoxCaracterProcessor
         "doble_metal", "METAL", juce::NormalisableRange<float>(0.0f, 100.0f, 0.5f), 12.0f));
     params.push_back(std::make_unique<juce::AudioParameterBool>("doble_mono_seguro", "MONO SEGURO", true));
     params.push_back(std::make_unique<juce::AudioParameterFloat>(
-        "doble_mix", "DOBLE MIX", juce::NormalisableRange<float>(0.0f, 100.0f, 0.5f), 0.0f));
+        "doble_mix", "DUBLER MIX", juce::NormalisableRange<float>(0.0f, 100.0f, 0.5f), 0.0f));
 
     return { params.begin(), params.end() };
 }
@@ -128,11 +128,15 @@ void HighflowVoxCaracterProcessor::processBlock(juce::AudioBuffer<float>& buffer
     const float brilloMix = apvts.getRawParameterValue("brillo_mix")->load() * 0.01f;
 
     const bool dobleOn = apvts.getRawParameterValue("doble_on")->load() > 0.5f;
+    const float dobleGrosor = apvts.getRawParameterValue("doble_grosor")->load() * 0.01f;
+    const float dobleAncho = apvts.getRawParameterValue("doble_ancho")->load() * 0.01f;
+    const float dobleMetal = apvts.getRawParameterValue("doble_metal")->load() * 0.01f;
+    const bool dobleMono = apvts.getRawParameterValue("doble_mono_seguro")->load() > 0.5f;
     const float dobleMix = apvts.getRawParameterValue("doble_mix")->load() * 0.01f;
 
     parallelMixer.setGlobalModes(powerOn, soloOn);
     parallelMixer.setBrilloParameters(brilloOn, brilloAmount, brilloFreq, brilloChar, brilloDyn, brilloMix);
-    parallelMixer.setDobleParameters(dobleOn, dobleMix);
+    parallelMixer.setDobleParameters(dobleOn, dobleGrosor, dobleAncho, dobleMetal, dobleMono, dobleMix);
 
     parallelMixer.processBlock(buffer);
 

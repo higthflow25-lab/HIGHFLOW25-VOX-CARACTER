@@ -92,7 +92,8 @@ HighflowVoxCaracterEditor::HighflowVoxCaracterEditor(HighflowVoxCaracterProcesso
     addAndMakeVisible(dinamicoButton);
     dinamicoAtt = std::make_unique<ButtonAttachment>(apvts, "brillo_dinamico", dinamicoButton);
 
-    // Seccion DOBLE
+    // Seccion DUBLER (renombrado desde DOBLE)
+    dobleOnButton.setButtonText("DUBLER ON");
     dobleOnButton.setClickingTogglesState(true);
     addAndMakeVisible(dobleOnButton);
     dobleOnAtt = std::make_unique<ButtonAttachment>(apvts, "doble_on", dobleOnButton);
@@ -116,7 +117,7 @@ HighflowVoxCaracterEditor::HighflowVoxCaracterEditor(HighflowVoxCaracterProcesso
     updateCharacterButtons();
 
     setResizable(true, true);
-    setResizeLimits(780, 460, 1440, 880);
+    setResizeLimits(820, 480, 1440, 880);
     setSize(processor.getSavedEditorWidth(), processor.getSavedEditorHeight());
 
     startTimerHz(30);
@@ -165,7 +166,7 @@ void HighflowVoxCaracterEditor::paint(juce::Graphics& g)
 {
     const auto bounds = getLocalBounds().toFloat();
 
-    // Panel negro cepillado
+    // Panel negro cepillado estilo VOX-73
     juce::ColourGradient bgGrad(juce::Colour(0xff14141a), 0.0f, 0.0f,
                                 juce::Colour(0xff0b0b0f), 0.0f, bounds.getHeight(), false);
     g.setGradientFill(bgGrad);
@@ -181,23 +182,27 @@ void HighflowVoxCaracterEditor::paint(juce::Graphics& g)
     highflow::ui::drawCornerScrew(g, bounds.getWidth() - 16.0f, bounds.getHeight() - 16.0f);
 
     // Firma HIGHFLOW25 arriba izquierda
-    highflow::ui::drawHighflowBrand(g, { 34.0f, 14.0f, 180.0f, 34.0f });
+    highflow::ui::drawHighflowBrand(g, { 34.0f, 12.0f, 190.0f, 30.0f });
 
-    // Titulo grande centrado
+    // Titulo grande debajo del logo (sin solaparse con presets a la derecha)
     g.setColour(highflow::ui::kTextPrimary);
     g.setFont(juce::Font(juce::FontOptions(24.0f, juce::Font::bold)));
-    g.drawText("VOX CARACTER", juce::Rectangle<float>(200.0f, 10.0f, bounds.getWidth() - 400.0f, 28.0f),
-               juce::Justification::centred);
+    g.drawText("VOX CARACTER", juce::Rectangle<float>(34.0f, 40.0f, 340.0f, 28.0f),
+               juce::Justification::centredLeft);
 
     g.setColour(highflow::ui::kNeonPurpleGlow);
     g.setFont(juce::Font(juce::FontOptions(11.0f, juce::Font::bold)));
-    g.drawText("EXCITADOR DE ARMONICOS + DOUBLER",
-               juce::Rectangle<float>(200.0f, 35.0f, bounds.getWidth() - 400.0f, 16.0f),
-               juce::Justification::centred);
+    g.drawText("EXCITADOR DE ARMONICOS + DUBLER",
+               juce::Rectangle<float>(34.0f, 66.0f, 340.0f, 16.0f),
+               juce::Justification::centredLeft);
+
+    // Linea divisoria sutil bajo la cabecera
+    g.setColour(highflow::ui::kBorderSubtle);
+    g.drawLine(22.0f, 88.0f, bounds.getWidth() - 22.0f, 88.0f, 1.0f);
 
     // Cajas de secciones
     const int margin = 22;
-    const int topY = 66;
+    const int topY = 98;
     const int bottomY = getHeight() - 36;
     const int sectionH = bottomY - topY;
     const int centerW = 120;
@@ -205,16 +210,16 @@ void HighflowVoxCaracterEditor::paint(juce::Graphics& g)
 
     juce::Rectangle<float> brilloBox(static_cast<float>(margin), static_cast<float>(topY),
                                      static_cast<float>(sideW), static_cast<float>(sectionH));
-    juce::Rectangle<float> dobleBox(static_cast<float>(margin + sideW + centerW + 24), static_cast<float>(topY),
-                                    static_cast<float>(sideW), static_cast<float>(sectionH));
+    juce::Rectangle<float> dublerBox(static_cast<float>(margin + sideW + centerW + 24), static_cast<float>(topY),
+                                     static_cast<float>(sideW), static_cast<float>(sectionH));
 
     g.setColour(highflow::ui::kBgSection);
     g.fillRoundedRectangle(brilloBox, 8.0f);
-    g.fillRoundedRectangle(dobleBox, 8.0f);
+    g.fillRoundedRectangle(dublerBox, 8.0f);
 
     g.setColour(highflow::ui::kBorderSubtle);
     g.drawRoundedRectangle(brilloBox, 8.0f, 1.2f);
-    g.drawRoundedRectangle(dobleBox, 8.0f, 1.2f);
+    g.drawRoundedRectangle(dublerBox, 8.0f, 1.2f);
 
     // Medidor LED vertical morado al centro (-48 a 0 dB) + CLIP rojo
     if (!meterBounds.isEmpty())
@@ -262,15 +267,15 @@ void HighflowVoxCaracterEditor::resized()
 {
     processor.setSavedEditorSize(getWidth(), getHeight());
 
-    // Barra superior derecha: Presets, GUARDAR, A/B, POWER
+    // Barra superior derecha: Presets, GUARDAR, A/B, POWER (sin solapar el titulo)
     const int topBarY = 16;
     powerButton.setBounds(getWidth() - 104, topBarY, 72, 28);
     abButton.setBounds(getWidth() - 166, topBarY, 54, 28);
     guardarPresetButton.setBounds(getWidth() - 246, topBarY, 72, 28);
-    presetBox.setBounds(getWidth() - 396, topBarY, 142, 28);
+    presetBox.setBounds(getWidth() - 404, topBarY, 150, 28);
 
     const int margin = 22;
-    const int topY = 66;
+    const int topY = 98;
     const int bottomY = getHeight() - 36;
     const int sectionH = bottomY - topY;
     const int centerW = 120;
@@ -281,7 +286,7 @@ void HighflowVoxCaracterEditor::resized()
     brilloOnButton.setBounds(brilloArea.removeFromTop(28).removeFromLeft(110));
     brilloArea.removeFromTop(10);
 
-    auto brilloKnobs = brilloArea.removeFromTop(130);
+    auto brilloKnobs = brilloArea.removeFromTop(125);
     const int bKnobW = brilloKnobs.getWidth() / 3;
     auto b1 = brilloKnobs.removeFromLeft(bKnobW);
     brilloCantidadLabel.setBounds(b1.removeFromTop(18));
@@ -309,36 +314,36 @@ void HighflowVoxCaracterEditor::resized()
     soloEfectoButton.setBounds(centerArea.removeFromTop(28));
     centerArea.removeFromTop(10);
 
-    auto salidaArea = centerArea.removeFromBottom(115);
+    auto salidaArea = centerArea.removeFromBottom(110);
     salidaLabel.setBounds(salidaArea.removeFromTop(18));
     salidaSlider.setBounds(salidaArea);
 
     centerArea.removeFromBottom(10);
-    meterBounds = centerArea.withSizeKeepingCentre(28, juce::jmax(100, centerArea.getHeight()));
+    meterBounds = centerArea.withSizeKeepingCentre(28, juce::jmax(90, centerArea.getHeight()));
 
-    // Seccion DOBLE (derecha)
-    auto dobleArea = juce::Rectangle<int>(margin + sideW + centerW + 24, topY, sideW, sectionH).reduced(14);
-    dobleOnButton.setBounds(dobleArea.removeFromTop(28).removeFromLeft(110));
-    dobleArea.removeFromTop(10);
+    // Seccion DUBLER (derecha)
+    auto dublerArea = juce::Rectangle<int>(margin + sideW + centerW + 24, topY, sideW, sectionH).reduced(14);
+    dobleOnButton.setBounds(dublerArea.removeFromTop(28).removeFromLeft(110));
+    dublerArea.removeFromTop(10);
 
-    auto dobleRow1 = dobleArea.removeFromTop(125);
-    const int dKnobW = dobleRow1.getWidth() / 2;
-    auto d1 = dobleRow1.removeFromLeft(dKnobW);
+    auto dublerRow1 = dublerArea.removeFromTop(115);
+    const int dKnobW = dublerRow1.getWidth() / 2;
+    auto d1 = dublerRow1.removeFromLeft(dKnobW);
     dobleGrosorLabel.setBounds(d1.removeFromTop(18));
     dobleGrosorSlider.setBounds(d1);
 
-    dobleAnchoLabel.setBounds(dobleRow1.removeFromTop(18));
-    dobleAnchoSlider.setBounds(dobleRow1);
+    dobleAnchoLabel.setBounds(dublerRow1.removeFromTop(18));
+    dobleAnchoSlider.setBounds(dublerRow1);
 
-    dobleArea.removeFromTop(8);
-    auto dobleRow2 = dobleArea.removeFromTop(125);
-    auto d3 = dobleRow2.removeFromLeft(dKnobW);
+    dublerArea.removeFromTop(8);
+    auto dublerRow2 = dublerArea.removeFromTop(115);
+    auto d3 = dublerRow2.removeFromLeft(dKnobW);
     dobleMetalLabel.setBounds(d3.removeFromTop(18));
     dobleMetalSlider.setBounds(d3);
 
-    dobleMixLabel.setBounds(dobleRow2.removeFromTop(18));
-    dobleMixSlider.setBounds(dobleRow2);
+    dobleMixLabel.setBounds(dublerRow2.removeFromTop(18));
+    dobleMixSlider.setBounds(dublerRow2);
 
-    dobleArea.removeFromTop(10);
-    monoSeguroButton.setBounds(dobleArea.removeFromTop(30).reduced(20, 0));
+    dublerArea.removeFromTop(10);
+    monoSeguroButton.setBounds(dublerArea.removeFromTop(30).reduced(20, 0));
 }
